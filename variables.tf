@@ -24,6 +24,14 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.iothub_certificates : (
+        can(regex("^[0-9a-zA-Z-]{1,}$", v.name))
+      )
+    ])
+    error_message = "[from validate.IoTHubName: must match ^[0-9a-zA-Z-]{1,}$]"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.iothub_certificates : (
         length(v.resource_group_name) <= 90
       )
     ])
@@ -48,11 +56,26 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.iothub_certificates : (
+        can(regex("^[-\\w._()]+$", v.resource_group_name))
+      )
+    ])
+    error_message = "[from resourcegroups.ValidateName: must match ^[-\\w._()]+$]"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.iothub_certificates : (
+        can(regex("^[0-9a-zA-Z-]{1,}$", v.iothub_name))
+      )
+    ])
+    error_message = "[from validate.IoTHubName: must match ^[0-9a-zA-Z-]{1,}$]"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.iothub_certificates : (
         length(v.certificate_content) > 0
       )
     ])
     error_message = "must not be empty"
   }
-  # Note: 3 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
