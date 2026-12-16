@@ -43,6 +43,14 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.iothub_certificates : (
+        (v.certificate_content_key_vault_id == null) == (v.certificate_content_key_vault_secret_name == null)
+      )
+    ])
+    error_message = "must set both certificate_content_key_vault_id and certificate_content_key_vault_secret_name, or neither"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.iothub_certificates : (
         can(regex("^[0-9a-zA-Z-]{1,}$", v.name))
       )
     ])
